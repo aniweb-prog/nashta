@@ -1,0 +1,1 @@
+{"name": "Nashta manager", "short_name": "Nashta", "start_url": "./", "display": "standalone", "background_color": "#f7bd1a", "theme_color": "#f7bd1a", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

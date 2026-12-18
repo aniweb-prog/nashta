@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8">
+<title>Nashta manager</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f7bd1a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1509);--ink:light-dark(#2b1a0e,#fbeecb);--soft:light-dark(#6b5645,#c9b48c);--line:light-dark(#eadfce,#43331c);--sun:light-dark(#f7bd1a,#5a3f00);--go:light-dark(#1d6b3a,#7fd09a);--goink:light-dark(#fff,#0d2616);--due:light-dark(#b3261e,#ff9d8f);--field:light-dark(#fff8e6,#2b2010)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Mukta,"Noto Sans Devanagari",sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.n{font-family:"Baloo 2",Mukta,sans-serif;line-height:1.15;margin:0}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:10px}
+button{border:1px solid var(--line);background:transparent;padding:6px 14px;cursor:pointer}
+button.p{background:var(--go);color:var(--goink);border-color:transparent;font-weight:600}
+button:disabled{opacity:.5}
+input,select{width:100%;border:1px solid var(--line);background:var(--field);padding:8px 10px;font-size:16px}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+a{color:var(--go)}.w{max-width:760px;margin:auto;padding-inline:16px}.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sun);padding:18px 0 26px}
+.day{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center}
+.day button{font-size:24px;padding:0;border-color:transparent;background:light-dark(#ffffff66,#ffffff1a)}
+.day h1{font-size:34px}.day p{margin:0}
+.th{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:520px;margin:18px auto 0;text-align:center;font-weight:600}
+.th i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--c);border:9px solid #dfe3e4;box-shadow:inset 0 0 0 3px #aab1b3,0 7px 0 #00000022;font-style:normal;color:#2b1a0e;margin-bottom:10px}
+.th .n{font-size:clamp(36px,12vw,60px)}
+#msg{padding:12px 0;font-weight:600}#msg.bad{color:var(--due)}
+.c{border-bottom:1px solid var(--line);padding:16px 0}.c h3{font-size:22px}.c p{margin:2px 0;color:var(--soft)}
+.dish{font-weight:600;font-size:19px;color:var(--ink)!important}.due{color:var(--due)!important;font-weight:600}
+#list .c .r{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#v-list{padding-top:18px}.c .r{margin-top:10px}section>h2{font-size:27px;margin:22px 0 4px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 8px max(8px,env(safe-area-inset-bottom,0px));gap:6px}
+nav button{border:0}nav [aria-current=true]{background:var(--sun);font-weight:600}
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(480px,calc(100% - 24px));max-height:88dvh;overflow:auto;padding:20px}
+dialog::backdrop{background:#000a}dialog h2{font-size:24px;margin-bottom:8px}
+label{display:block;margin:10px 0}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:end}
+pre{white-space:pre-wrap;font:inherit;background:var(--field);padding:12px;border-radius:10px;margin:8px 0;user-select:all}
+</style>
+<header id="top"><div class="w">
+<div class="day"><button id="prev" aria-label="आधीचा दिवस">‹</button><div><h1 id="dname">&nbsp;</h1><p id="ddate">&nbsp;</p></div><button id="next" aria-label="पुढचा दिवस">›</button></div>
+<div class="th" id="plates"><div><i style="--c:#ffd84d"><span class="n">–</span></i>पोहे</div><div><i style="--c:#fffaf0"><span class="n">–</span></i>खिचडी</div><div><i style="--c:#f0c690"><span class="n">–</span></i>उपमा</div></div>
+</div></header>
+<main class="w"><div id="msg" role="status">माहिती आणत आहे…</div>
+<form id="pf" hidden><h2>PIN टाका</h2><label>App चा PIN<input id="pin" type="password" autocomplete="current-password" required></label><p id="pe" class="due" role="alert"></p><button class="p" id="pb">उघडा</button></form>
+<section id="v-list"><div class="r"><button id="boy" class="p">Delivery boy ची यादी</button><button id="reload">पुन्हा आणा</button></div><div id="list"></div></section>
+<section id="v-cust" hidden><h2>Customers</h2><p id="sum"></p><button id="add" class="p">नवीन customer</button><div id="custs"></div></section>
+<section id="v-log" hidden><h2>झालेले बदल</h2><div id="log"></div></section>
+</main>
+<nav><button data-v="list" aria-current="true">Delivery</button><button data-v="cust">Customers</button><button data-v="log">बदल</button></nav>
+<dialog id="dlg"><form id="f"><h2 id="ft"></h2><div id="fb"></div><p id="fe" class="due" role="alert"></p><div class="r"><button class="p" id="fs">जतन करा</button><button type="button" id="fx">बंद करा</button></div></form></dialog>
+<script>
+{
+const D=['पोहे','खिचडी','उपमा'],SKIP=['नको','आम्ही दिलं नाही'];
+const W=['रविवार','सोमवार','मंगळवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'],MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const parse=s=>{const m=/^(\d{1,2}) (\w{3})\w* (\d{4})$/.exec(String(s||'').trim());return m&&MON.includes(m[2])?iso(new Date(+m[3],MON.indexOf(m[2]),+m[1])):''};
+const show=s=>s?dt(s).getDate()+' '+MON[dt(s).getMonth()]:'–';
+const num=s=>Number(String(s??'').replace(/[^\d.-]/g,''))||0;
+const step=(s,n)=>{const d=dt(s);do d.setDate(d.getDate()+n);while(d.getDay()===0);return iso(d)};
+const nextDay=()=>{const n=new Date(),t=iso(n);return n.getHours()>=10||n.getDay()===0?step(t,1):t};
+const WA='https:/'+'/wa.me/91';
+let S=null,day=nextDay(),busy=false,onSave=null;
+
+let tok='';try{tok=localStorage.dckTok||''}catch{}
+var gs=async(fn,...a)=>{let j;try{j=await(await fetch('https://script.google.com/macros/s/AKfycbya3a4IzTRGDu2pc-jTxaJC4AvH5NalqpBnTMxBQoJ_EUgPKqWDcYb0Sg_ikO1dZW9K/exec',{method:'POST',credentials:'omit',body:JSON.stringify({f:fn,a})})).json()}catch{throw{code:'upstream_error'}}if('err'in j)throw{code:/PIN$/.test(j.err)?j.err:'upstream_error'};return j.ok};
+var read=r=>gs('readRange',tok,r),write=(r,row)=>gs('writeRange',tok,r,row);
+function askPin(code){S=null;$('pf').hidden=false;for(const x of['top','v-list','v-cust','v-log'])$(x).hidden=true;document.querySelector('nav').hidden=true;say('');$('pe').textContent=code==='NOPIN'?ERR.NOPIN:''}
+$('pf').onsubmit=async e=>{e.preventDefault();$('pb').disabled=true;$('pe').textContent='तपासत आहे…';try{tok=await gs('login',$('pin').value);try{localStorage.dckTok=tok}catch{}$('pin').value='';$('pf').hidden=true;for(const x of['top','v-list'])$(x).hidden=false;const n=document.querySelector('nav');n.hidden=false;n.firstElementChild.click();refresh()}catch(x){$('pe').textContent=why(x)}$('pb').disabled=false};
+async function load(){
+  const[c,h,m]=await Promise.all([read('Customers!A2:P41'),read('Changes!A2:F'),read('Menu!A2:F7')]);
+  S={cust:c.map((r,i)=>({row:i+2,name:r[0]||'',phone:r[1]||'',addr:r[2]||'',status:r[3]||'',start:parse(r[4]),days:num(r[5]),p1:r[7]||'',p2:r[8]||'',total:num(r[9]),paid:num(r[10]),due:num(r[11]),end:parse(r[13]),note:r[15]||''})).filter(x=>x.name),
+    log:h.map((r,i)=>({row:i+2,date:parse(r[0]),name:r[1]||'',kind:r[2]||'',p1:r[3]||'',p2:r[4]||'',note:r[5]||'',any:r.some(Boolean)})).filter(x=>x.any),
+    menu:m.map(r=>[r[1],r[2]]),extra:num(m[0]?.[5])};
+}
+function plan(d){
+  const w=dt(d).getDay();if(!S||w===0)return[];
+  return S.cust.filter(c=>['चालू','Trial'].includes(c.status)&&c.start&&c.start<=d&&c.end>=d).map(c=>{
+    const L=S.log.filter(x=>x.name===c.name&&x.date===d),last=k=>L.filter(x=>x.kind==='Dish बदल'&&x[k]).pop()?.[k];
+    const skip=L.find(x=>SKIP.includes(x.kind)),a=last('p1')||(c.p1==='Rotation'?S.menu[w-1][0]:c.p1);
+    let b='';if(c.p2){b=last('p2');if(!b){b=c.p2==='Rotation'?S.menu[w-1][1]:c.p2;if(c.p2==='Rotation'&&a===b)b=D[(D.indexOf(a)+1)%3]}}
+    return{c,skip:skip?.kind,dishes:[a,b].filter(Boolean),extra:L.filter(x=>x.kind==='जास्त plate').map(x=>x.p1)}});
+}
+const btn=(a,row,t,p)=>`<button data-a="${a}" data-r="${row}"${p?' class="p"':''}>${t}</button>`;
+const due=c=>c.due>0?`<p class="due">₹${c.due} बाकी</p>`:'';
+function draw(){
+  const P=plan(day),go=P.filter(x=>!x.skip),all=go.flatMap(x=>[...x.dishes,...x.extra]),t=iso(new Date());
+  $('dname').textContent=W[dt(day).getDay()];$('ddate').textContent=show(day)+' '+day.slice(0,4)+(day===t?', आज':day===step(t,1)?', पुढची delivery':'');
+  if(!S)return;
+  document.querySelectorAll('#plates .n').forEach((e,i)=>e.textContent=all.filter(x=>x===D[i]).length);
+  $('list').innerHTML=P.map(({c,skip,dishes,extra})=>`<div class="c"><h3>${esc(c.name)}</h3>${skip?`<p class="due">${esc(skip)}, delivery नाही</p>`:`<p class="dish">${esc(dishes.join(' + '))}${extra.length?' + जास्त '+esc(extra.join(', ')):''}</p>`}<p>${esc(c.addr)}</p>${due(c)}${c.end===day?'<p class="due">आज शेवटचा दिवस</p>':''}${skip?'':`<div class="r">${btn('dish',c.row,'Dish बदल')+btn('skip',c.row,'नको')+btn('extra',c.row,'जास्त plate')+btn('miss',c.row,'दिलं नाही')}</div>`}</div>`).join('')||'<p>या दिवशी कोणाचीच delivery नाही.</p>';
+  const dueT=S.cust.reduce((a,c)=>a+Math.max(0,c.due),0);
+  $('sum').textContent=S.cust.filter(c=>c.status==='चालू').length+' चालू customers. एकूण बाकी ₹'+dueT+'.';
+  $('custs').innerHTML=S.cust.map(c=>{const left=c.end?Math.round((dt(c.end)-dt(t))/864e5):99,on=['चालू','Trial'].includes(c.status);
+    return`<div class="c"><h3>${esc(c.name)}</h3><p>${esc(c.status)}, ${show(c.start)} ते ${show(c.end)}${c.p2?', 2 plates':''}</p>${on&&left<0?'<p class="due">Plan संपला आहे</p>':on&&left<=5?`<p class="due">Plan ${show(c.end)} ला संपतो</p>`:''}${due(c)}<p>${esc(c.addr)}</p><p><a target="_blank" href="${WA}${esc(c.phone.replace(/\D/g,'').slice(-10))}">WhatsApp ${esc(c.phone)}</a></p>${c.note?`<p>${esc(c.note)}</p>`:''}<div class="r">${btn('pay',c.row,'पैसे मिळाले',c.due>0)+btn('renew',c.row,'Renew')+btn('edit',c.row,'माहिती बदला')}</div></div>`}).join('')||'<p>अजून customer नाही.</p>';
+  $('log').innerHTML=[...S.log].sort((a,b)=>b.date.localeCompare(a.date)||b.row-a.row).map(x=>`<div class="c"><h3>${esc(x.name)}</h3><p class="dish">${show(x.date)}: ${esc([x.kind,x.p1,x.p2].filter(Boolean).join(', '))}</p>${x.note?`<p>${esc(x.note)}</p>`:''}<div class="r">${btn('undo',x.row,'हा बदल काढा')}</div></div>`).join('')||'<p>अजून बदल नाही.</p>';
+}
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':'';$('msg').hidden=!t};
+const ERR={NOPIN:'PIN अजून ठेवलेला नाही. Google Sheet च्या Settings tab मध्ये B1 मध्ये किमान 6 आकडे टाका.',BADPIN:'PIN चुकला.',WAITPIN:'चुकीचे प्रयत्न जास्त झाले. 15 मिनिटांनी परत करा.'};
+const why=e=>e.own||ERR[e.code]||'Google Sheet पर्यंत पोहोचता आलं नाही. Internet तपासा आणि "पुन्हा आणा" दाबा.';
+const stop=t=>{throw{own:t}};
+async function refresh(){if(busy)return;busy=true;say('माहिती आणत आहे…');try{await load();draw();say('')}catch(e){if(/PIN/.test(e.code)){busy=false;return askPin(e.code)}say(why(e),1)}busy=false}
+
+function open(title,html,save,label='जतन करा'){$('ft').textContent=title;$('fb').innerHTML=html;$('fe').textContent='';onSave=save;$('fs').hidden=!save;$('fs').textContent=label;if(!$('dlg').open)$('dlg').showModal()}
+const sel=(id,l,o,v)=>`<label>${l}<select id="${id}">${o.map(x=>{const[k,t]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
+const inp=(id,l,t,v='',x='')=>`<label>${l}<input id="${id}" type="${t}" value="${esc(v)}" ${x}></label>`;
+const val=i=>$(i).value.trim();
+const same=c=>S.cust.find(x=>x.row===c.row&&x.name===c.name)||stop('Sheet मध्ये ओळी बदलल्या आहेत. बंद करून पुन्हा करा.');
+async function change(c,kind,p1='',p2=''){
+  same(c);if(SKIP.includes(kind)&&S.log.some(x=>x.name===c.name&&x.date===day&&SKIP.includes(x.kind)))stop('या दिवसाचा skip आधीच टाकला आहे.');
+  const used=new Set(S.log.map(x=>x.row));let r=2;while(used.has(r))r++;
+  if(r>1000)stop('Changes tab भरला आहे.');await write(`Changes!A${r}:F${r}`,[day,c.name,kind,p1,p2,'']);
+}
+const A={
+  dish(c){const x=plan(day).find(y=>y.c.row===c.row);open(`${c.name}, ${show(day)}`,sel('p1','Plate 1',D,x.dishes[0])+(c.p2?sel('p2','Plate 2',D,x.dishes[1]):''),()=>change(c,'Dish बदल',val('p1'),c.p2?val('p2'):''))},
+  skip(c){open(`${c.name}: ${show(day)} नको`,'<p>त्या दिवशी delivery होणार नाही आणि plan एक दिवस पुढे जाईल.</p>',()=>change(c,'नको'),'हो, नको')},
+  miss(c){open(`${c.name}: ${show(day)} ला दिलं नाही`,'<p>आपल्या अडचणीमुळे delivery झाली नाही. Plan एक दिवस पुढे जाईल.</p>',()=>change(c,'आम्ही दिलं नाही'),'हो, दिलं नाही')},
+  extra(c){open(`${c.name}, ${show(day)}`,sel('p1',`जास्त plate (₹${S.extra} बाकीत जोडले जातील)`,D),()=>change(c,'जास्त plate',val('p1')))},
+  pay(c){open(`${c.name}: पैसे मिळाले`,inp('amt','किती ₹','number',c.due>0?c.due:'','min="1" required inputmode="numeric"')+'<p>Bank मध्ये जमा झाले आहेत ते तपासूनच जतन करा.</p>',async()=>{const a=num(val('amt'));if(a<=0)stop('रक्कम टाका.');const n=same(c);await write(`Customers!K${c.row}`,[n.paid+a])})},
+  renew(c){const t=iso(new Date()),over=!c.end||c.end<t;open(`${c.name}: renew`,(over?inp('st','कधीपासून','date',nextDay(),'required'):`<p>सध्याचा plan ${show(c.end)} ला संपतो. नवीन दिवस त्यापुढे जोडले जातील.</p>`)+`<div class="two">${inp('dy','दिवस','number',26,'min="1" required')+inp('amt','Plan ची किंमत ₹','number',999*(c.p2?2:1),'min="0" required')}</div><p>पैसे आले की "पैसे मिळाले" वेगळं दाबा.</p>`,async()=>{const n=same(c),d=num(val('dy'));if(d<1)stop('दिवस टाका.');await write(`Customers!D${c.row}:J${c.row}`,['चालू',over?val('st'):null,over?d:n.days+d,null,null,null,n.total+num(val('amt'))])})},
+  edit(c){form(c)},
+  undo(x){open('हा बदल काढायचा?',`<p>${esc(x.name)}, ${show(x.date)}: ${esc(x.kind)}</p>`,async()=>{const n=S.log.find(y=>y.row===x.row);if(!n||n.name!==x.name||n.date!==x.date||n.kind!==x.kind)stop('Sheet मध्ये ओळी बदलल्या आहेत. बंद करून पुन्हा करा.');await write(`Changes!A${x.row}:F${x.row}`,['','','','','',''])},'हो, काढा')}
+};
+function form(c){
+  const n=c||{name:'',phone:'',addr:'',status:'Trial',start:nextDay(),days:3,p1:'Rotation',p2:'',total:0,paid:0,note:''},R=['Rotation',...D];
+  open(c?c.name:'नवीन customer',(c?'':inp('nm','नाव','text','','required'))+inp('ph','WhatsApp नंबर','tel',n.phone,'required')+inp('ad','पत्ता','text',n.addr,'required')+`<div class="two">${sel('ss','Status',['चालू','Trial','Confirm बाकी','बंद'],n.status)+inp('st','कधीपासून','date',n.start,'required')+inp('dy','दिवस','number',n.days,'min="1" required')+inp('tt','Plan ची किंमत ₹','number',n.total,'min="0"')+sel('p1','Plate 1',R,n.p1)+sel('p2','Plate 2',[['','नाही'],...R],n.p2)+inp('pd','भरलेले ₹','number',n.paid,'min="0"')+inp('nt','नोंद','text',n.note)}</div>`,async()=>{
+    const ph=val('ph').replace(/\D/g,'').slice(-10),name=c?c.name:val('nm');if(ph.length!==10)stop('10 अंकी नंबर टाका.');if(!name)stop('नाव टाका.');
+    let r=c?.row;if(c)same(c);else{if(S.cust.some(x=>x.name.toLowerCase()===name.toLowerCase()))stop('हे नाव आधीच आहे. आडनाव किंवा flat नंबर जोडा.');const u=new Set(S.cust.map(x=>x.row));r=2;while(u.has(r))r++;if(r>41)stop('Sheet मध्ये 40 customers ची जागा भरली आहे.')}
+    const tx=s=>/^[=+'-]/.test(s)?"'"+s:s;
+    await write(`Customers!A${r}:P${r}`,[tx(name),"'"+ph,tx(val('ad')),val('ss'),val('st'),num(val('dy')),null,val('p1'),val('p2'),num(val('tt')),num(val('pd')),null,null,null,null,tx(val('nt'))])});
+  if(!c)$('ss').onchange=()=>{const t=$('ss').value==='चालू';$('dy').value=t?26:3;$('tt').value=t?999*($('p2').value?2:1):0};
+}
+$('f').onsubmit=async e=>{e.preventDefault();if(busy||!onSave)return;busy=true;$('fs').disabled=true;$('fe').textContent='';let sent=false;
+  try{await load();const w=onSave();sent=true;await w;$('dlg').close();say('जतन झालं.');try{await load();draw()}catch(x){say('जतन झालं, पण नवीन यादी आली नाही. "पुन्हा आणा" दाबा.',1)}}
+  catch(x){$('fe').textContent=sent&&['server_unavailable','upstream_error'].includes(x.code)?'जतन झालं की नाही हे नक्की कळलं नाही. बंद करून "पुन्हा आणा" दाबा आणि तपासा.':why(x)}
+  busy=false;$('fs').disabled=false};
+$('fx').onclick=()=>$('dlg').close();
+document.querySelector('main').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||busy||!S)return;const a=b.dataset.a,x=(a==='undo'?S.log:S.cust).find(y=>y.row==b.dataset.r);if(x)A[a](x)};
+$('add').onclick=()=>S&&form();$('reload').onclick=refresh;
+$('prev').onclick=()=>{day=step(day,-1);draw()};$('next').onclick=()=>{day=step(day,1);draw()};
+$('boy').onclick=()=>{if(!S)return;const t=`Delivery ${show(day)}, ${W[dt(day).getDay()]}\n\n`+(plan(day).filter(x=>!x.skip).map(({c,dishes,extra})=>`${c.name} ${c.phone}\n${c.addr}\n${[...dishes,...extra].join(' + ')}`).join('\n\n')||'delivery नाही');
+  open('Delivery boy ची यादी',`<pre id="bt">${esc(t)}</pre><button type="button" id="cp" class="p">Copy करा</button>`,null);$('cp').onclick=()=>navigator.clipboard.writeText(t).then(()=>$('cp').textContent='Copy झालं',()=>{getSelection().selectAllChildren($('bt'));$('cp').textContent=document.execCommand('copy')?'Copy झालं':'मजकूर दाबून धरा आणि copy करा'})};
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.v===v);for(const x of['list','cust','log'])$('v-'+x).hidden=x!==v;$('top').hidden=v!=='list';scrollTo(0,0)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dlg').open)refresh()});
+draw();
+refresh();
+}
+</script></body></html>
